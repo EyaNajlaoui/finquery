@@ -5,7 +5,6 @@ import html
 import json
 import os
 import re
-import string
 import uuid
 from pathlib import Path
 from typing import Any
@@ -18,17 +17,9 @@ from finquery.ingestion.chunker import doc_type_label
 
 CITATION = re.compile(r"[\[【]\s*([A-Za-z0-9_.\-]+)\s+p\.\s*(\d+)\s*[\]】]")
 
-# Colour themes: the sidebar is dark, the work area light, one accent colour for actions and citations.
-PALETTES = {
-    "emerald": {"side": "#0B1730", "side2": "#14254A", "side_text": "#C7D2E3", "accent": "#10B981",
-                "accent_dark": "#047857", "accent_soft": "#E6F7F0", "user": "#0B1730"},
-    "indigo": {"side": "#1A1745", "side2": "#2A2665", "side_text": "#D4D2F2", "accent": "#6366F1",
-               "accent_dark": "#4338CA", "accent_soft": "#EEF0FF", "user": "#1A1745"},
-}
-PALETTE = PALETTES.get(os.getenv("FINQUERY_PALETTE", "indigo"), PALETTES["indigo"])
+MATH = re.compile(r"\\\[(.+?)\\\]|\\\((.+?)\\\)", re.DOTALL)  # \[ ... \] and \( ... \)
 
-CSS = "<style>" + string.Template((Path(__file__).parent / "style.css").read_text(encoding="utf-8")) \
-    .substitute(PALETTE) + "</style>"
+CSS = "<style>" + (Path(__file__).parent / "style.css").read_text(encoding="utf-8") + "</style>"
 
 
 def setup_page() -> None:
@@ -67,6 +58,16 @@ def catalog() -> list[dict[str, Any]]:
             + [{**d, "source": "library"} for d in (read_jsonl(library) if library.exists() else [])])
 
 
+@st.cache_data(show_spinner=False)
+def page_count(doc_name: str) -> int:
+    """Pages of a sample filing (0 if unknown)."""
+    path = resolve(get_settings()["data"]["processed_dir"]) / "pages" / f"{doc_name}.jsonl"
+    if not path.exists():
+        return 0
+    with open(path, encoding="utf-8") as f:
+        return sum(1 for _ in f)
+
+
 def doc_label(doc: dict[str, Any]) -> str:
     parts = [doc.get("company") or doc.get("title") or doc["doc_name"],
              doc_type_label(doc["doc_type"]) if doc.get("doc_type") and doc["doc_type"] != "other" else "",
@@ -102,6 +103,15 @@ def render_answer(text: str, given: set[tuple[str, int]]) -> str:
     Render with st.markdown(..., unsafe_allow_html=True)."""
     text = html.escape(text, quote=False).replace("$", "\\$")  # the model's text is never raw HTML
 
+    def math(match: re.Match) -> str:
+        body = match.group(1) or match.group(2)
+        if CITATION.search(body) or re.search(r"[<>&]", body):
+            return match.group(0)
+        body = re.sub(r"(?<!\\)%", r"\\%", " ".join(body.split()))  # a bare % starts a LaTeX comment
+        return f"${body}$"
+
+    text = MATH.sub(math, text)
+
     def badge(match: re.Match) -> str:
         doc, page = match.group(1), int(match.group(2))
         css = "fq-cite" if (doc, page) in given else "fq-cite bad"
@@ -122,6 +132,20 @@ def settings_ready() -> list[str]:
                         'in **Settings → Secrets** (`GROQ_API_KEY = "gsk_..."`), then reboot the app.')
     return problems
 
+
+
+def step_text(step: dict[str, Any]) -> str:
+    """One tool call of the agent as a readable, HTML-safe line."""
+    try:
+        args = json.loads(step["arguments"] or "{}")
+    except json.JSONDecodeError:
+        args = None
+    if not isinstance(args, dict):
+        return html.escape(f'{step["tool"]} {step["arguments"][:90]}')
+    if step["tool"] == "calculate":
+        return f'<b>Calculated</b> {html.escape(str(args.get("expression", "")))}'
+    where = f' in {html.escape(short_label(str(args["doc_name"])))}' if args.get("doc_name") else ""
+    return f'<b>Searched</b> “{html.escape(str(args.get("query", "")))}”{where}'
 
 
 def snippet(page_text: str, answer: str, max_chars: int = 230) -> str:

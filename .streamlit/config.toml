@@ -1,16 +1,25 @@
-# FinQuery look: dark indigo sidebar, light work area, violet accent (palettes in app/ui.py)
+# FinQuery look: soft neutral background, one petrol-blue accent (other colours in app/style.css)
 [theme]
 base = "light"
-primaryColor = "#6366F1"
-backgroundColor = "#F5F7FA"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
-font = "sans serif"
+primaryColor = "#1F6473"
+backgroundColor = "#F7F8F8"
+secondaryBackgroundColor = "#EDF0F1"
+textColor = "#26323A"
+borderColor = "#DDE3E5"
+linkColor = "#1F6473"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFontSizes = ["1.75rem", "1.25rem", "1.05rem"]
+headingFontWeights = [650, 600, 600]
+baseRadius = "8px"
+dataframeHeaderBackgroundColor = "#EDF0F1"
+
+blueBackgroundColor = "#E3EEF0"    # st.info boxes
+blueTextColor = "#184F5B"
 
 [theme.sidebar]
-backgroundColor = "#1A1745"
-secondaryBackgroundColor = "#2A2665"
-textColor = "#D4D2F2"
+backgroundColor = "#EFF2F3"
+secondaryBackgroundColor = "#FFFFFF"
+borderColor = "#D5DCDF"
 
 [client]
 toolbarMode = "minimal"

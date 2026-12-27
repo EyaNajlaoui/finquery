@@ -12,7 +12,7 @@ letting the LLM do arithmetic. When the documents do not contain the answer, it 
 Every design choice is measured on a public benchmark, [FinanceBench](https://github.com/patronus-ai/financebench),
 with a fixed dev/test split.
 
-**Live demo:** https://YOUR-APP.streamlit.app — upload a report or tick a sample filing, then ask a question.
+**Live demo:** https://finquery-eya-najlaoui.streamlit.app/ — upload a report or tick a sample filing, then ask a question.
 
 ![A cited answer with its sources and the agent's reasoning steps](docs/images/app_answer.png)
 
@@ -40,7 +40,7 @@ the questions): see [Results](#results).
   calculator, stays inside the documents the user selected).
 - **Cited answers**: each number is followed by a `[document · page]` badge; a citation to a page the model
   never received is flagged in red. Sources and the agent's reasoning steps can be opened under each answer.
-- **Evaluation page** in the app: answer quality per system, error diagnosis, retrieval metrics.
+- **Evaluation page** in the app: correct answers of each mode and search results, in plain language.
 - **Sources panel**: for the last answer, every page the model read, with the lines holding the numbers it used.
 
 ## Architecture

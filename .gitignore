@@ -25,3 +25,6 @@ env_rag/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local videos (the public demo is the deployed Streamlit app)
+*.mp4

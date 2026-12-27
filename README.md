@@ -139,8 +139,8 @@ truncation and 2.5× less text sent to the LLM. 150 / 30 is kept.
 
 Correctness is graded by an LLM judge against the FinanceBench analyst answer (correct / partial /
 incorrect); everything that can be checked exactly is checked by code: numbers (1% tolerance), citations,
-whether the evidence page reached the LLM. The judge is a different model from the one answering
-(less self-preference, separate API quota).
+whether the evidence page reached the LLM. In the RAG vs agent comparison
+below, the judge is the same model as the one answering (`gpt-oss-20b`), so grades may be lenient.
 
 ![Evaluation page of the app](docs/images/app_evaluation.png)
 
@@ -293,15 +293,11 @@ Held-out test set (30 FinanceBench questions), run once with the configuration f
 | Hybrid (RRF) | 0.17 | 0.45 | 0.32 | 0.55 | 0.65 |
 | Hybrid + rerank (chosen on dev) | 0.30 | 0.42 | 0.40 | 0.52 | **0.78** |
 
-The test set does **not** confirm the dev ranking: reranked hybrid search was the best mode on the 20 dev
-questions (R@4 0.65) but dense search alone is better on the 30 test questions (0.50 vs 0.42). With 20
-questions, the dev set was too small to separate the methods reliably; 8 test questions are not found by
-any mode in the corpus setting. The configuration was not changed after seeing these numbers.
+**Search:** the method chosen on the 20 dev questions was not the best on the 30 test questions
+(Recall@4 of 0.42, against 0.50 for dense search). A larger evaluation set is needed to compare them reliably.
 
-**Answers** (agent, `gpt-oss-20b`, stratified sample of 15 test questions chosen by rule, seed 42):
-*in progress — the free API quota limits the run to a few questions per day.* On the first 11 test
-questions completed so far, 9 answers are correct, several of them for questions where the first searches
-missed the evidence page: the agent searches again until it finds the figures.
+**Answers:** 12 of the 14 test questions completed so far are graded correct (agent, `gpt-oss-20b`).
+The grading is done by the same model, so this is an early result.
 
 ## Disclaimer
 

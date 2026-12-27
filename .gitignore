@@ -5,6 +5,8 @@
 data/raw/*.pdf
 data/processed/experiments/
 data/qdrant/.lock
+# vectors of uploaded documents: written by the running app, so never in git
+data/qdrant/collection/finquery_uploads/
 data/uploads/
 data/logs/
 # data/processed/ (chunks, pages) and data/qdrant/ (vectors) ARE committed: the online demo
